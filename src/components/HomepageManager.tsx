@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {supabase} from '../supabase';
+import {orderProducts} from '../productOrder';
 const cats=['Bags','Footwear','Dresses'];
 const defaults:any={banner:'/photos/ladyana-limitless-lifestyle-cover.avif',bannerButton:'Explore the collection',introTitle:'THE EVERYDAY ELEGANCE EDIT',introText:'Thoughtfully chosen pieces for every version of you. Discover beautiful bags, effortless footwear and dresses that make everyday moments your own.',categoriesTitle:'TOP CATEGORIES',editorialEyebrow:'THE FINISHING TOUCH',editorialTitle:'Small details.',editorialSubtitle:'Beautiful impact.',editorialText:'Discover bags for everyday moments and the occasions you’ll always remember.',editorialButton:'Shop bags',editorialImage:'',covers:{},featured:{},hidden:{},sectionTitles:{}};
 export function HomepageManager({settings,products,onSaved}:{settings:any,products:any[],onSaved:()=>Promise<void>}){
@@ -7,7 +8,7 @@ export function HomepageManager({settings,products,onSaved}:{settings:any,produc
  const [busy,setBusy]=useState(false),[message,setMessage]=useState(''),[preview,setPreview]=useState(false);
  useEffect(()=>{setDraft({...defaults,...settings?.homepage})},[settings?.homepage]);
  const active=products.filter(p=>p.active&&p.image_url);
- const items=(cat:string)=>active.filter(p=>p.cat===cat).sort((a,b)=>Number(b.stock>0)-Number(a.stock>0)||Number(b.id)-Number(a.id));
+ const items=(cat:string)=>{const list=active.filter(p=>p.cat===cat);return Array.isArray(draft.productOrder)&&draft.productOrder.length?orderProducts(list,draft.productOrder):list.sort((a,b)=>Number(b.stock>0)-Number(a.stock>0)||Number(b.id)-Number(a.id))};
  const selected=(cat:string):number[]=>Array.isArray(draft.featured?.[cat])&&draft.featured[cat].length?draft.featured[cat].map(Number):items(cat).slice(0,4).map(p=>p.id);
  const change=(key:string,value:any)=>setDraft((d:any)=>({...d,[key]:value}));
  const nested=(key:string,cat:string,value:any)=>setDraft((d:any)=>({...d,[key]:{...d[key],[cat]:value}}));
@@ -21,7 +22,7 @@ export function HomepageManager({settings,products,onSaved}:{settings:any,produc
  const src=URL.createObjectURL(file);let blob:Blob;try{const im=new Image();im.src=src;await im.decode();const scale=Math.min(1,1800/Math.max(im.width,im.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(im.width*scale));canvas.height=Math.max(1,Math.round(im.height*scale));canvas.getContext('2d')!.drawImage(im,0,0,canvas.width,canvas.height);blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Could not prepare image.')),'image/webp',.9))}finally{URL.revokeObjectURL(src)}
  const path='homepage-'+crypto.randomUUID()+'.webp';const {error}=await supabase.storage.from('product-images').upload(path,blob,{contentType:'image/webp',upsert:false});if(error)throw error;apply(supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl);setMessage('Image uploaded. Publish to make it visible.')}catch(e:any){setMessage(e.message||'Upload failed.')}finally{setBusy(false)}
  }
- async function save(){setBusy(true);setMessage('');try{const {error}=await supabase.from('store_settings').update({homepage:draft}).eq('id',1).select('id').single();if(error)throw error;await onSaved();setMessage('Homepage published. Refresh the storefront to see your changes.')}catch(e:any){setMessage(e.message||'Unable to publish.')}finally{setBusy(false)}}
+ async function save(){setBusy(true);setMessage('');try{const latest=await supabase.from('store_settings').select('homepage').eq('id',1).single();if(latest.error)throw latest.error;const {error}=await supabase.from('store_settings').update({homepage:{...draft,productOrder:latest.data.homepage?.productOrder??[]}}).eq('id',1).eq('homepage',JSON.stringify(latest.data.homepage)).select('id').single();if(error)throw error;await onSaved();setMessage('Homepage published. Refresh the storefront to see your changes.')}catch(e:any){setMessage(e.message||'Unable to publish.')}finally{setBusy(false)}}
  const field=(label:string,key:string,multiline=false)=><label>{label}{multiline?<textarea value={draft[key]||''} onChange={e=>change(key,e.target.value)}/>:<input value={draft[key]||''} onChange={e=>change(key,e.target.value)}/>}</label>;
  const toggle=(label:string,key:string)=><label className="publish-check"><input type="checkbox" checked={!draft.hidden?.[key]} onChange={e=>nested('hidden',key,!e.target.checked)}/>{label}</label>;
  const imageField=(label:string,url:string,apply:(url:string)=>void)=><div className="hm-image"><label>{label}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{void upload(e.target.files?.[0],apply);e.target.value=''}}/></label>{url&&<img src={url} alt={label}/>}</div>;

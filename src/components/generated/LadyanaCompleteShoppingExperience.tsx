@@ -3,6 +3,7 @@ import { Search, Heart, ShoppingBag, User, ArrowRight, X, Plus, Minus, Check, Tr
 import './Ladyana.css';
 import {PhotoZoom} from '../PhotoZoom';
 import {supabase} from '../../supabase';
+import {orderProducts} from '../../productOrder';
 import {CustomerAccount} from './CustomerAccount';
 import {Checkout,MyOrders,WHATSAPP} from '../Checkout';
 const collectionPhotos = [{"id": "apricot-bag", "productId": 17, "cat": "Bags", "name": "Apricot embellished clutch", "src": "/photos/apricot-bag.jpeg"}, {"id": "7861", "cat": "Footwear", "name": "Leopard-print shoes", "src": "/photos/7861.jpeg"}, {"id": "7855", "cat": "Dresses", "name": "Blue lace outfit", "src": "/photos/7855.jpeg"}, {"id": "7871", "cat": "Dresses", "name": "Pink smocked two-piece outfit", "src": "/photos/7871.webp"}, {"id": "7872", "cat": "Dresses", "name": "White floral lace outfit", "src": "/photos/7872.webp"}, {"id": "7873", "cat": "Dresses", "name": "Black lace midi dress", "src": "/photos/7873.webp"}];
@@ -65,7 +66,8 @@ export const LadyanaCompleteShoppingExperience = () => {
   // Homepage uses active catalogue records, prioritising in-stock and recent pieces.
   const home = settings.homepage || {};
   const homeProducts = (cat: string) => {
-    const items=products.filter(p=>p.cat===cat&&p.image_url).sort((a,b)=>Number(b.stock>0)-Number(a.stock>0)||Number(b.id)-Number(a.id));
+    const available=products.filter(p=>p.cat===cat&&p.image_url);
+    const items=Array.isArray(home.productOrder)&&home.productOrder.length?orderProducts(available,home.productOrder):available.sort((a,b)=>Number(b.stock>0)-Number(a.stock>0)||Number(b.id)-Number(a.id));
     const ids=home.featured?.[cat];
     if(Array.isArray(ids)&&ids.length) return ids.map(id=>items.find(p=>p.id===Number(id))).filter(Boolean).slice(0,12);
     return items.slice(0,4);
@@ -103,6 +105,7 @@ export const LadyanaCompleteShoppingExperience = () => {
   const total = cart.reduce((a, p) => a + p.price * p.qty, 0),
     count = cart.reduce((a, p) => a + p.qty, 0);
   let shown = products.filter(p => (category === 'All' || p.cat === category) && p.name.toLowerCase().includes(query.toLowerCase()) && (priceRange==='All prices'||(priceRange==='Under ৳ 1,500'?p.price<1500:priceRange==='৳ 1,500–2,500'?p.price>=1500&&p.price<=2500:p.price>2500)) && (page !== 'wishlist' || wish.includes(p.id)));
+  if (sort === 'Featured') shown = orderProducts(shown,home.productOrder);
   if (sort === 'Newest first') shown = [...shown].sort((a,b)=>b.id-a.id);
   if (sort === 'Name: A to Z') shown = [...shown].sort((a,b)=>a.name.localeCompare(b.name));
   if (sort === 'Price: low to high') shown = [...shown].sort((a, b) => a.price - b.price);
