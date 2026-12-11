@@ -62,6 +62,8 @@ export const LadyanaCompleteShoppingExperience = () => {
   };
   // Use the live Apricot catalogue cover across home displays so future admin edits stay in sync.
   const apricotCover = products.find(p => p.id === 17)?.image_url || 'https://hzvysxorvicovdtnmiak.supabase.co/storage/v1/object/public/product-images/ab8fdb71-03a2-4c1a-b9d0-654157c48674.webp';
+  // Homepage uses active catalogue records, prioritising in-stock and recent pieces.
+  const homeProducts = (cat: string) => products.filter(p=>p.cat===cat&&p.image_url).sort((a,b)=>Number(b.stock>0)-Number(a.stock>0)||Number(b.id)-Number(a.id)).slice(0,4);
   const productForPhoto = (photo: typeof collectionPhotos[number]) => {
     if (photo.productId) return products.find(product => product.id === photo.productId) || null;
     const matches = products.filter(product => {
@@ -105,8 +107,60 @@ export const LadyanaCompleteShoppingExperience = () => {
   return <div className="ladyana">{settings.announcement&&<div className="store-announcement">{settings.announcement}</div>}<header className="store-header"><button className="menu-toggle" aria-label="Toggle menu" aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)}><Menu size={23}/></button><button className="horizontal-brand" aria-label="Ladyana home" onClick={() => go('home')}><img src="/ladyana-brand-short-dashes.webp" alt="Ladyana – Limitless Lifestyle" width="720" height="542"/></button><div className="header-tools"><button aria-label="Search" onClick={() => go('shop')}><Search size={20}/><span>Search</span></button><button aria-label="Shopping bag" onClick={() => go('cart')}><ShoppingBag size={20}/><span>Shopping bag</span><i>{count}</i></button><button aria-label="Wishlist" onClick={() => go('wishlist')}><Heart size={20}/><span>My wish list</span></button><button aria-label="Account" onClick={() => go('account')}><User size={20}/><span>Sign in</span></button></div></header><nav className={'category-nav '+(menuOpen?'is-open':'')} aria-label="Collections">{['New arrivals', 'Bags', 'Footwear', 'Dresses', 'Accessories'].map(n => <button key={n} className={page==='shop'&&category === (n==='New arrivals'?'All':n) ? 'active' : ''} onClick={() => go('shop', n === 'New arrivals' ? 'All' : n)}>{n}</button>)}</nav>
 
 {catalogStatus!=='ready'&&<div className="collection" role="status">{catalogStatus==='loading'?'Loading the collection…':<>We couldn’t load the collection. <button className="text-link" onClick={()=>void loadCatalog()}>Try again</button></>}</div>}
-{page === 'home' && <main><section className="style-campaign" aria-label="Ladyana Limitless Lifestyle"><h1 className="visually-hidden">Ladyana — Limitless Lifestyle</h1><img style={{ display: 'block', width: '100%', height: 'auto' }} src="/photos/ladyana-limitless-lifestyle-cover.avif" alt="Ladyana — Limitless Lifestyle. Champagne woven clutch and slingback heels, cream satin and burgundy drapery. Contact +880 18 5041 4261; www.ladyanabd.com." width="1774" height="887" fetchPriority="high" loading="eager" decoding="async"/><div className="style-campaign-action"><button className="primary" onClick={()=>go('shop')}>Explore the collection <ArrowRight size={18}/></button></div></section><div className="announcement">{settings.announcement}</div><section className="collection-intro"><h2>THE EVERYDAY ELEGANCE EDIT</h2><p>Thoughtfully chosen pieces for every version of you. Discover beautiful bags, effortless footwear and accessories that make everyday moments your own.</p></section><section className="top-categories"><h2>TOP CATEGORIES</h2><div className="category-grid">{['Bags','Footwear','Dresses'].map((c,i)=><button className="category-tile" key={c} onClick={()=>go('shop',c)}><div><img src={c==='Bags'?apricotCover:'/photos/'+['apricot-bag','7852','7855'][i]+'.jpeg'} style={c==='Bags'?{objectFit:'contain',backgroundColor:'#F0EEE9'}:undefined} alt={'Ladyana '+c} loading="lazy"/></div><h3>{c}<ArrowRight size={18}/></h3></button>)}</div></section>{['Bags','Footwear','Dresses'].map(c=><section className="collection photo-collection" key={c}><div className="section-head"><h2>{c.toUpperCase()}</h2><button className="text-link" onClick={()=>go('shop',c)}>Explore {c.toLowerCase()} <ArrowRight size={17}/></button></div><div className={'photo-grid '+(c==='Dresses'?'dress-grid':'')}>{collectionPhotos.filter(p=>p.cat===c).map(p=><button className="photo-card" key={p.id} onClick={()=>setPhoto(p.id==='apricot-bag'?{...p,src:apricotCover}:p)} aria-label={'View '+p.name}><img src={p.id==='apricot-bag'?apricotCover:p.src} style={p.id==='apricot-bag'?{aspectRatio:'4 / 5',objectFit:'contain',backgroundColor:'#F0EEE9'}:undefined} alt={p.name} loading="lazy"/><span>{p.name}</span></button>)}</div></section>)}<section className="editorial"><div><div className="eyebrow">THE FINISHING TOUCH</div><h2>Small details.<br/><em>Beautiful impact.</em></h2><p>Discover bags for everyday moments<br/>and the occasions you’ll always remember.</p><button className="primary" onClick={()=>go('shop','Bags')}>Shop bags <ArrowRight size={18}/></button></div><img className="editorial-photo" src={apricotCover} alt="Apricot embellished clutch" loading="lazy"/></section><div className="benefits"><span><Truck size={18}/> Delivery across Bangladesh</span><span><ShieldCheck size={18}/> Carefully selected quality</span><span><Package size={18}/> Beautifully packed</span></div></main>}
-
+{page === 'home' && <main className="home-page">
+<style>{`
+.ladyana .home-page {max-width:1600px;margin:auto}
+.ladyana .home-page .collection-intro{padding:32px 20px 24px}
+.ladyana .home-page .collection-intro p{margin:12px auto 0;max-width:680px}
+.ladyana .home-page .top-categories{padding:12px 3% 20px}
+.ladyana .home-page .category-grid{gap:16px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px}
+.ladyana .home-page .category-tile{min-width:0}
+.ladyana .home-page .category-tile>div{height:auto;aspect-ratio:4/3;background:#F0EEE9;position:relative;overflow:hidden}
+.ladyana .home-page .category-tile>div>img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.ladyana .home-page .category-tile.bag-category>div>img{object-fit:contain}
+.ladyana .home-page .category-tile h3{padding:12px 0;min-height:44px}
+.ladyana .home-page .photo-collection{padding:24px 3% 28px}
+.ladyana .home-page .section-head{align-items:center;margin-bottom:16px}
+.ladyana .home-page .section-head h2{margin:0}
+.ladyana .home-page .section-head .text-link{min-height:44px;white-space:nowrap;gap:8px}
+.ladyana .home-page .photo-grid{gap:20px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.ladyana .home-page .home-photo{width:100%;aspect-ratio:4/5;background:#F0EEE9;position:relative;overflow:hidden}
+.ladyana .home-page .home-photo img{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;object-position:center;display:block}
+.ladyana .home-page .bag-grid .home-photo img{object-fit:contain}
+.ladyana .home-page .dress-grid .home-photo img{object-position:center top}
+.ladyana .home-page .photo-card span{padding:9px 3px 3px;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.ladyana .home-page .home-price{display:block;font-size:12px;font-weight:600;color:#806054;padding:2px 3px 10px}
+.ladyana .home-page .editorial{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin:14px 3% 28px;padding:30px 5%;background:#F0EEE9}
+.ladyana .home-page .editorial>div{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.ladyana .home-page .editorial h2{margin:12px 0;font-size:clamp(30px,4vw,48px)}
+.ladyana .home-page .editorial p{margin:0 0 16px}
+.ladyana .home-page .editorial .primary{display:inline-flex;align-self:flex-start;width:auto;height:auto;min-height:44px;max-height:54px;gap:18px;padding:12px 18px!important}
+.ladyana .home-page .editorial .editorial-photo{width:100%;height:auto;max-height:360px;aspect-ratio:4/3;object-fit:contain;background:#F0EEE9}
+.ladyana .home-page .benefits{gap:24px;flex-wrap:wrap;padding:18px 12px}
+@media(max-width:900px){.ladyana .home-page .photo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:600px){
+.ladyana .home-page .collection-intro{padding:24px 16px 18px}
+.ladyana .home-page .top-categories{padding:8px 12px 12px}
+.ladyana .home-page .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.ladyana .home-page .category-tile>div{aspect-ratio:1/1}
+.ladyana .home-page .category-tile:last-child{grid-column:1/-1}
+.ladyana .home-page .category-tile:last-child>div{aspect-ratio:2/1}
+.ladyana .home-page .photo-collection{padding:18px 12px 22px}
+.ladyana .home-page .section-head{gap:10px;margin-bottom:10px}
+.ladyana .home-page .photo-grid{gap:14px 12px}
+.ladyana .home-page .photo-card span{font-size:12px}
+.ladyana .home-page .editorial{grid-template-columns:minmax(0,1fr);gap:12px;padding:22px;margin:8px 12px 20px}
+.ladyana .home-page .editorial .editorial-photo{max-height:240px;aspect-ratio:4/3}
+.ladyana:has(.home-page) .whatsapp-float{right:12px;bottom:max(14px,env(safe-area-inset-bottom));font-size:12px;padding:10px 14px}
+}
+`}</style>
+<section className="style-campaign" aria-label="Ladyana Limitless Lifestyle"><h1 className="visually-hidden">Ladyana — Limitless Lifestyle</h1><img style={{ display: 'block', width: '100%', height: 'auto' }} src="/photos/ladyana-limitless-lifestyle-cover.avif" alt="Ladyana — Limitless Lifestyle. Champagne woven clutch and slingback heels, cream satin and burgundy drapery. Contact +880 18 5041 4261; www.ladyanabd.com." width="1774" height="887" fetchPriority="high" loading="eager" decoding="async"/><div className="style-campaign-action"><button className="primary" onClick={()=>go('shop')}>Explore the collection <ArrowRight size={18}/></button></div></section>
+<section className="collection-intro"><h2>THE EVERYDAY ELEGANCE EDIT</h2><p>Thoughtfully chosen pieces for every version of you. Discover beautiful bags, effortless footwear and dresses that make everyday moments your own.</p></section>
+<section className="top-categories"><h2>TOP CATEGORIES</h2><div className="category-grid">{['Bags','Footwear','Dresses'].map(c=>{
+const cover=homeProducts(c)[0];const fallback=collectionPhotos.find(p=>p.cat===c);
+return <button className={'category-tile '+(c==='Bags'?'bag-category':'')} key={c} onClick={()=>go('shop',c)}><div><img src={cover?.image_url||(c==='Bags'?apricotCover:fallback?.src)} alt={'Ladyana '+c} loading="lazy" decoding="async"/></div><h3>{c}<ArrowRight size={18}/></h3></button>})}</div></section>
+{['Bags','Footwear','Dresses'].map(c=>{const items=homeProducts(c);return <section className="collection photo-collection" key={c}><div className="section-head"><h2>{c.toUpperCase()}</h2><button className="text-link" onClick={()=>go('shop',c)}>Explore {c.toLowerCase()} <ArrowRight size={17}/></button></div><div className={'photo-grid '+(c==='Bags'?'bag-grid':c==='Dresses'?'dress-grid':'')}>{items.length?items.map(p=><button className="photo-card" key={p.id} onClick={()=>openCartOptions(p)} aria-label={'View '+p.name}><div className="home-photo"><img src={p.image_url} alt={p.name} loading="lazy" decoding="async"/></div><span>{p.name}</span>{Number(p.price)>0&&<small className="home-price">{money(Number(p.price))}</small>}</button>):collectionPhotos.filter(p=>p.cat===c).map(p=><button className="photo-card" key={p.id} onClick={()=>go('shop',c)} aria-label={'Explore '+p.name}><div className="home-photo"><img src={p.id==='apricot-bag'?apricotCover:p.src} alt={p.name} loading="lazy" decoding="async"/></div><span>{p.name}</span></button>)}</div></section>})}
+<section className="editorial"><div><div className="eyebrow">THE FINISHING TOUCH</div><h2>Small details.<br/><em>Beautiful impact.</em></h2><p>Discover bags for everyday moments and the occasions you’ll always remember.</p><button className="primary" onClick={()=>go('shop','Bags')}>Shop bags <ArrowRight size={18}/></button></div><img className="editorial-photo" src={homeProducts('Bags')[1]?.image_url||homeProducts('Bags')[0]?.image_url||apricotCover} alt="Ladyana bag collection" loading="lazy" decoding="async"/></section><div className="benefits"><span><Truck size={18}/> Delivery across Bangladesh</span><span><ShieldCheck size={18}/> Carefully selected quality</span><span><Package size={18}/> Beautifully packed</span></div></main>}
 {(page === 'shop' || page === 'wishlist') && <main className="collection collection-page"><div className="eyebrow">HOME / {page === 'wishlist' ? 'WISHLIST' : 'THE COLLECTION'}</div><div className="section-head"><div><h1 className="page-title">{page === 'wishlist' ? 'Saved for you.' : category === 'All' ? 'The collection.' : category + '.'}</h1><p>Thoughtful pieces. Endless possibilities.</p></div><span>{shown.length} pieces</span></div><div className="shop-controls"><label className="search"><Search size={18} /><input placeholder="Find your next favourite…" value={query} onChange={e => setQuery(e.target.value)} /></label><select aria-label="Filter by price" value={priceRange} onChange={e=>setPriceRange(e.target.value)}>{['All prices','Under ৳ 1,500','৳ 1,500–2,500','Over ৳ 2,500'].map(p=><option key={p}>{p}</option>)}</select><select aria-label="Sort products" value={sort} onChange={e => setSort(e.target.value)}>{['Featured', 'Newest first', 'Price: low to high', 'Price: high to low', 'Name: A to Z'].map(s => <option key={s}>{s}</option>)}</select></div><div className="chips">{['All', 'Bags', 'Footwear', 'Dresses', 'Accessories'].map(c => <button key={c} className={category === c ? 'chosen' : ''} onClick={() => setCategory(c)}>{c}</button>)}</div>{page==='shop'&&category!=='Bags'&&collectionPhotos.some(p=>p.cat!=='Bags'&&(p.productId || !productForPhoto(p))&&(category==='All'||p.cat===category)&&p.name.toLowerCase().includes(query.toLowerCase()))&&<section className="collection-gallery" aria-label="Collection photos"><h2>Collection photos</h2><div className="photo-grid">{collectionPhotos.filter(p=>p.cat!=='Bags'&&(p.productId || !productForPhoto(p))&&(category==='All'||p.cat===category)&&p.name.toLowerCase().includes(query.toLowerCase())).map(p=>{
   const product = productForPhoto(p);
   const statusId = 'photo-availability-'+p.id;
