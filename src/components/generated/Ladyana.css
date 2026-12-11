@@ -50,3 +50,21 @@
 .ladyana .product .art-button .product-photo[src*="6e79681d-8719-40b9-8f48-04ff31600211"]{transform:translateY(-17%) scale(1.4)}
 .ladyana .product .art-button .product-photo[src*="8e1bb327-47b1-4f53-973e-8c8d84c31dd3"]{transform:scale(1.06)}
 .ladyana .product .art-button .product-photo[src*="9d40b73e-5056-42d6-a3ea-d97832dd44ae"]{transform:scale(.91)}
+
+/* Product details: reserve real space for the main photo and thumbnail strip.
+   A fixed 250px mobile art column allowed transparent product photos to paint
+   over the description in Safari. Keep the original asset and aspect ratio. */
+.ladyana .modal{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ladyana .modal .detail-art{height:auto;min-height:0;min-width:0;display:flex;flex-direction:column;align-items:stretch;align-self:start;overflow:hidden;background:#F0EEE9;isolation:isolate}
+.ladyana .modal .detail-art .zoom-photo-trigger{box-sizing:border-box;display:block;position:relative;flex:0 0 auto;width:100%;height:auto;aspect-ratio:4/5;max-height:650px;padding:0;overflow:hidden;background:#F0EEE9}
+.ladyana .modal .detail-art .zoom-photo-trigger>.product-photo{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;object-position:center;background:#F0EEE9}
+.ladyana .modal .detail-art>.product-art{display:block;width:100%;height:auto;aspect-ratio:4/5;flex:none}
+.ladyana .modal .detail-art .product-gallery{position:relative;box-sizing:border-box;display:flex;flex:0 0 auto;flex-wrap:nowrap;align-items:center;width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;padding:12px;gap:8px;background:#F0EEE9}
+.ladyana .modal .detail-art .product-gallery button{box-sizing:border-box;flex:0 0 66px;height:76px;padding:0;overflow:hidden;background:#F0EEE9}
+.ladyana .modal .detail-art .product-gallery img{display:block;width:100%;height:100%;object-fit:contain}
+.ladyana .modal .detail-copy{min-width:0;position:relative;background:#fffdf9}
+@media(max-width:600px){.ladyana .modal{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;max-height:90vh;max-height:90dvh}.ladyana .modal .detail-art{height:auto}}
+/* Keep the standalone zoom viewer opaque, including transparent image assets. */
+.ladyana dialog.photo-zoom{background:#F0EEE9;opacity:1;isolation:isolate}
+.ladyana .photo-zoom .photo-zoom-stage{background:#F0EEE9;overflow:hidden;isolation:isolate}
+.ladyana .photo-zoom .photo-zoom-stage img{will-change:auto}
