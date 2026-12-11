@@ -44,3 +44,9 @@
 .ladyana .product .product-image,.ladyana .product:nth-child(2n) .product-image,.ladyana .detail-art,.ladyana .product-gallery button{background:#F0EEE9}
 .ladyana .product .art-button{width:100%;height:auto;aspect-ratio:4/5;padding:5%!important;display:flex;align-items:center;justify-content:center}
 .ladyana .product .art-button .product-photo{width:100%;height:100%;object-fit:contain;object-position:center}
+
+/* Optical alignment for the current clutch cover assets only; originals unchanged. */
+.ladyana .product .art-button{overflow:hidden}
+.ladyana .product .art-button .product-photo[src*="6e79681d-8719-40b9-8f48-04ff31600211"]{transform:translateY(-17%) scale(1.4)}
+.ladyana .product .art-button .product-photo[src*="8e1bb327-47b1-4f53-973e-8c8d84c31dd3"]{transform:scale(1.06)}
+.ladyana .product .art-button .product-photo[src*="9d40b73e-5056-42d6-a3ea-d97832dd44ae"]{transform:scale(.91)}
