@@ -134,4 +134,5 @@ assert.equal((await get(2)).stock,4)
 await assert.rejects(batch(staff,changes),/No changes saved/)
 assert.equal((await one("select has_function_privilege('anon','public.save_inventory(jsonb)','execute') flag")).flag,false)
 console.log('Batch tests passed: staff access, RLS, rollback, revisions, shared and tracked updates')
+await (await import("./incoming.mjs")).checkIncoming(db,staff,guest)
 } finally {await db.end()}

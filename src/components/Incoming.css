@@ -1,0 +1,12 @@
+.inv.incoming{border:1px solid #d1b89f;background:#fcf6ee;padding:16px;border-radius:12px;margin-bottom:20px}
+.incoming .inv-bar strong{font-size:19px;font-family:Georgia,serif}
+.incoming .inv-card img{width:82px;height:90px}
+.incoming .inv-flex b{font-size:13px;color:#7f4733}
+.shipment-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:6px;margin-top:14px}
+.shipment-grid label{display:grid;gap:3px;padding:6px 2px;text-align:center;background:#faf7f4;border-radius:7px;font-weight:600}
+.shipment-grid small{font-weight:400;font-size:12px}
+.shipment-grid input{font-size:16px;width:100%;min-width:0;border:1px solid #cdb7a9;border-radius:5px;padding:8px 0;text-align:center;background:white}
+.shipment-grid input:invalid{background:#ffe2de}
+.shipment-delta{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #e3d7ca;padding:8px 0}
+.shipment-delta b{white-space:nowrap}
+@media(max-width:640px){.inv.incoming{padding:9px}.incoming .inv-card{padding:10px}.shipment-grid{grid-template-columns:repeat(auto-fit,minmax(72px,1fr))}}
