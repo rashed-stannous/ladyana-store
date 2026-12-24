@@ -17,6 +17,7 @@ create schema auth;
 create role authenticated;
 create role anon;
 create function auth.uid() returns uuid language sql as $$select current_setting('test.user_id')::uuid$$;
+create table admin_members(user_id uuid primary key);
 create table products(id int primary key, name text, active boolean default true,price int default 100,sku text,stock int check(stock>=0), sizes text[] default '{36,37}', colours text[] default '{Black,Nude}');
 create table orders(id uuid primary key default gen_random_uuid(),created_at timestamptz default now(),status text default 'pending',user_id uuid, request_id uuid unique,customer_name text,phone text,address text,items_note text,total int,items jsonb,delivery_fee int,delivery_zone text,payment_method text,payment_reference text);
 create table store_settings(id int, delivery_fee int, outside_delivery_fee int);
@@ -30,6 +31,7 @@ create trigger restore_cancelled_stock before update of status on public.orders 
 const legacy=await sql('select * from orders')
 const products=await sql('select * from products order by id')
 await db.query(fs.readFileSync(new URL('../db/variant-stock.sql',import.meta.url),'utf8'))
+await db.query(fs.readFileSync(new URL('../db/bulk-inventory.sql',import.meta.url),'utf8'))
 assert.deepEqual(await sql('select * from orders'),legacy)
 assert.deepEqual((await sql('select * from products order by id')).map(({stock_revision,variant_stock,...p})=>p),products)
 console.log('Existing products and orders unchanged on migration')
@@ -97,4 +99,39 @@ await sql('update products set variant_stock=$1 where id=3',[{Black:{36:0,37:1},
 await cancel(legacy[0].id)
 assert.equal((await get(3)).variant_stock.Black[36],1)
 console.log('Passed: mixed carts, price and delivery, exact cancellation, old orders, invalid counts, rollback')
+const staff=randomUUID(),guest=randomUUID()
+await db.query(`
+ grant usage on schema auth to authenticated;
+ grant select on admin_members,orders,products to authenticated;
+ grant update on products to authenticated;
+ alter table products enable row level security;
+ create policy admins on products for all to authenticated
+ using (exists(select 1 from admin_members where user_id=auth.uid()));
+`)
+await sql('insert into admin_members values($1)',[staff])
+async function batch(uid,rows){
+ const c=await db.connect()
+ try{
+  await c.query('begin')
+  await c.query("select set_config('test.user_id',$1,true)",[uid])
+  await c.query('set local role authenticated')
+  const {rows:result}=await c.query('select public.save_inventory($1) n',[JSON.stringify(rows)])
+  await c.query('commit')
+  return result[0].n
+ }catch(e){await c.query('rollback');throw e}finally{c.release()}
+}
+const a=await get(1), b=await get(2)
+const changes=[{id:1,stock:5,variant_stock:{...counts,Black:{36:1,37:1}},revision:Number(a.stock_revision)},
+ {id:2,stock:4,variant_stock:null,revision:Number(b.stock_revision)}]
+await assert.rejects(batch(guest,changes),/Admin access/)
+await assert.rejects(batch(staff,[changes[0],changes[0]]),/exactly once/)
+await assert.rejects(batch(staff,[changes[0],{...changes[1],revision:9999}]),/No changes saved/)
+assert.deepEqual(await get(1),a)
+assert.deepEqual(await get(2),b)
+assert.equal(await batch(staff,changes),2)
+assert.equal((await get(1)).stock,5)
+assert.equal((await get(2)).stock,4)
+await assert.rejects(batch(staff,changes),/No changes saved/)
+assert.equal((await one("select has_function_privilege('anon','public.save_inventory(jsonb)','execute') flag")).flag,false)
+console.log('Batch tests passed: staff access, RLS, rollback, revisions, shared and tracked updates')
 } finally {await db.end()}
