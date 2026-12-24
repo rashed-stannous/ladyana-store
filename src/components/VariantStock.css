@@ -1,0 +1,16 @@
+.ladyana .variant-editor{min-width:0;padding:16px;background:#faf6f1;border:1px solid #e6dbd0;border-radius:9px}
+.ladyana .variant-editor .variant-toggle{display:flex;align-items:center;gap:10px;font-weight:600}
+.ladyana .variant-toggle input{width:19px;height:19px;accent-color:#8c5c4e}
+.ladyana .variant-editor p,.ladyana .variant-message{margin:10px 0 14px;font-size:14px;line-height:1.5;color:#755145}
+.variant-grid{overflow:auto;margin:12px 0}
+.variant-grid table{width:100%;border-spacing:4px}
+.variant-grid th{font:600 13px system-ui;padding:6px;text-align:center}
+.variant-grid th:first-child{position:sticky;left:0;background:#faf6f1;text-align:left;min-width:70px;max-width:150px;overflow-wrap:anywhere}
+.ladyana .variant-grid input{min-width:58px;width:100%;max-width:100px;padding:9px 3px;text-align:center;background:white;border:1px solid #d7c8be;font-size:16px;border-radius:6px}
+.ladyana .variant-grid input.last{background:#ffedbf;color:#734511}
+.ladyana .variant-grid input.empty{background:#fbe1e1;color:#9f293e}
+.variant-summary{font-weight:600;margin:8px 0}
+.ladyana .chips button:disabled{opacity:.5;cursor:not-allowed;text-decoration:line-through}
+.ladyana .quantity button:disabled{opacity:.4;cursor:not-allowed}
+.ladyana .admin-row .variant-warning{font-size:13px;line-height:1.5;max-width:65%;white-space:normal;text-align:right;color:#903e2c}
+.ladyana .variant-error{color:#9a2f35;font-weight:600;line-height:1.5;margin:12px 0}
