@@ -86,7 +86,7 @@ export function Incoming({active}:{active:boolean}){
         <b>{total-arrived} in transit · {arrived}/{total} received</b>
        </div>
        <div className="shipment-grid">
-        {s.incoming_pairs.map(l=><label key={l.id}>EU {l.eu}<small>{l.ordered} ordered</small>
+        {s.incoming_pairs.map(l=><label key={l.id}>{l.eu}<small>{l.ordered} ordered</small>
          <input type="number" inputMode="numeric" aria-label={s.prefix+'-'+l.eu+' received'} min={0} max={l.ordered} step={1}
           value={l.id in draft?draft[l.id]??'':l.received} onFocus={e=>e.target.select()}
           onChange={e=>{tell('');setDraft({...draft,[l.id]:e.target.value===''?null:Number(e.target.value)})}}/>
