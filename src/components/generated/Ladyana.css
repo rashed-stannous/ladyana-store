@@ -98,7 +98,8 @@
   [src$="/ivory-42.webp"]
 ) { object-fit:cover }
 .ladyana .product .art-button .product-photo[src*="/014125b7-0df0-"] {
-  object-position:20% center;
+  object-position:8% center;
+  transform:scale(1.012);
 }
 /* On narrow portraits and still lifes, blend the actual photo edges
    into the existing ivory surface without trimming the shoes. */
@@ -125,4 +126,7 @@
 ) {
   --edge-x:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);
   --edge-y:linear-gradient(to bottom,#000 97%,transparent);
+}
+.ladyana .product .art-button .product-photo[src$="/ivory-9.webp"] {
+  --edge-y:linear-gradient(to bottom,transparent,#000 2%,#000 99%,transparent);
 }
