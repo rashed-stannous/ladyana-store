@@ -68,3 +68,14 @@
 .ladyana dialog.photo-zoom{background:#F0EEE9;opacity:1;isolation:isolate}
 .ladyana .photo-zoom .photo-zoom-stage{background:#F0EEE9;overflow:hidden;isolation:isolate}
 .ladyana .photo-zoom .photo-zoom-stage img{will-change:auto}
+
+/* Display the real discount alongside the regular price without altering pricing. */
+.ladyana .product-price{display:inline-flex;justify-content:center;align-items:baseline;flex-wrap:wrap;column-gap:6px;row-gap:4px;max-width:100%;line-height:1.5}
+.ladyana .product-price .current-price,.ladyana .product-price .old-price,.ladyana .product-price .discount-percent{white-space:nowrap}
+.ladyana .product-price .old-price{margin:0;color:#9b8879;font-size:0.92em;font-weight:400}
+.ladyana .product-price .discount-percent{color:#961b3c;font-size:11px;font-weight:600;letter-spacing:0}
+.ladyana .detail-copy .product-price{justify-content:flex-start}
+.ladyana .detail-copy .product-price .discount-percent{font-size:12px}
+.ladyana .home-page .photo-card .product-price,.ladyana .home-page .photo-card .product-price span{padding:0}
+.ladyana .home-page .photo-card .product-price .current-price{font-size:inherit}
+.ladyana .home-page .photo-card .product-price .discount-percent{font-size:11px}
