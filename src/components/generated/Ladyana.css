@@ -80,3 +80,49 @@
 /* Keep homepage prices equally weighted and the burgundy offer tone understated. */
 .ladyana .home-page .photo-card .product-price{font-weight:500}
 .ladyana .home-page .photo-card .product-price .discount-percent{color:#966271}
+
+/* Footwear covers only. Keep full gallery and zoom photos untouched. */
+.ladyana .product .art-button:has(> img:is(
+  [src*="/014125b7-0df0-"], [src*="/03970cc0-78d0-"],
+  [src$="/pearl-embellished-cover.webp"], [src$="/ivory-40.webp"],
+  [src$="/ivory-41.webp"], [src$="/ivory-42.webp"],
+  [src*="/cc95cf14-4491-"], [src*="/51da06b6-cea1-"]
+)) {
+  padding:0!important;
+  align-items:flex-start;
+}
+/* Let hands and sleeves reach the card edge. */
+.ladyana .product .art-button .product-photo:is(
+  [src*="/014125b7-0df0-"], [src*="/03970cc0-78d0-"],
+  [src$="/pearl-embellished-cover.webp"], [src$="/ivory-40.webp"],
+  [src$="/ivory-42.webp"]
+) { object-fit:cover }
+.ladyana .product .art-button .product-photo[src*="/014125b7-0df0-"] {
+  object-position:20% center;
+}
+/* On narrow portraits and still lifes, blend the actual photo edges
+   into the existing ivory surface without trimming the shoes. */
+.ladyana .product .art-button .product-photo:is(
+  [src*="/cc95cf14-4491-"], [src*="/51da06b6-cea1-"],
+  [src$="/ivory-41.webp"], [src*="/e5dd79f0-65cf-"],
+  [src$="/ivory-9.webp"], [src$="/ivory-21.webp"],
+  [src$="/ivory-38.webp"], [src$="/ivory-39.webp"]
+) {
+  width:auto;
+  height:auto;
+  max-width:100%;
+  max-height:100%;
+  flex:none;
+  --edge-x:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);
+  --edge-y:linear-gradient(to bottom,transparent,#000 7%,#000 94%,transparent);
+  -webkit-mask-image:var(--edge-x),var(--edge-y);
+  -webkit-mask-composite:source-in;
+  mask-image:var(--edge-x),var(--edge-y);
+  mask-composite:intersect;
+}
+.ladyana .product .art-button .product-photo:is(
+  [src*="/cc95cf14-4491-"], [src*="/51da06b6-cea1-"], [src$="/ivory-41.webp"]
+) {
+  --edge-x:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent);
+  --edge-y:linear-gradient(to bottom,#000 97%,transparent);
+}
