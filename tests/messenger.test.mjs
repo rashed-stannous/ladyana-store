@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {findProducts,stockReply,matchPhoto,sizeFrom,generalReply} from '../supabase/functions/ladyana-messenger/core.mjs';
+const p={id:1,name:'Satin Grace',sku:'LS 17 Black',cat:'Footwear',price:2540,compare_price:2800,stock:2,colours:['Black','Nude'],sizes:['36','37'],variant_stock:{Black:{36:2,37:0},Nude:{36:0,37:0}}};
+test('exact product code and Bengali digits',()=>assert.deepEqual(findProducts('LS ১৭ Black price?', [p]).map(x=>x.id),[1]));
+test('SKU not interpreted as size',()=>assert.equal(sizeFrom('LS 35 size 37'),'37'));
+test('live price and available variant',()=>{const o=stockReply(p,'black 36');assert.match(o.reply,/2,540/);assert.match(o.reply,/বর্তমানে স্টকে আছে/);});
+test('sold out variant',()=>assert.match(stockReply(p,'black 37').reply,/বর্তমানে স্টকে নেই/));
+test('shared stock never promises each variant',()=>assert.match(stockReply({...p,variant_stock:null},'black 37').reply,/আলাদাভাবে যাচাই করা হয়নি/));
+test('photo ambiguity',()=>{const q={content_hash:'a',pixels:[0,0]};const refs=[{product_id:1,...q},{product_id:2,...q}];assert.equal(matchPhoto(q,refs,new Set([1,2])).kind,'confirm');assert.equal(matchPhoto(q,refs,new Set([1])).kind,'match')});
+test('unmatched photo fails safely',()=>assert.equal(matchPhoto({content_hash:'x',pixels:[255,255]},[{product_id:1,content_hash:'a',pixels:[0,0]}],new Set([1])).kind,'none'));
+test('delivery information from live settings',()=>assert.match(generalReply('delivery',{delivery_fee:70,outside_delivery_fee:150}).reply,/150/));
+test('human handoff',()=>assert.equal(generalReply('return',null).handoff,true));
