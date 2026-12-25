@@ -1,0 +1,13 @@
+.ladyana .tracking-card{min-width:0;overflow-wrap:anywhere}
+.ladyana .tracking-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ladyana .order-progress{list-style:none;margin:22px 0;padding:0}
+.ladyana .order-progress li{display:flex;gap:13px;position:relative;min-height:45px;padding-bottom:15px;align-items:flex-start;color:#796b64}
+.ladyana .order-progress li:not(:last-child):before{content:'';position:absolute;left:13px;top:28px;bottom:0;width:2px;background:#e5d8cf}
+.ladyana .order-progress li.complete:before{background:#876354}
+.ladyana .order-progress .progress-dot{display:grid;place-items:center;flex:0 0 28px;height:28px;border:1px solid #b7a99e;border-radius:50%;font-size:12px;background:#faf6ef}
+.ladyana .order-progress .complete .progress-dot,.ladyana .order-progress .current .progress-dot{background:#865b50;color:#fff;border-color:#865b50}
+.ladyana .order-progress li.current{color:#513a31}
+.ladyana .order-progress li div{padding-top:4px;min-width:0}
+.ladyana .order-progress small{display:block;line-height:1.5;margin-top:4px;color:#6b5146}
+.ladyana .tracking-reference,.ladyana .tracking-cancelled{padding:14px 16px;margin:15px 0;background:#f0e5dd;border-radius:6px}
+.ladyana .tracking-reference p{margin:6px 0 0}
