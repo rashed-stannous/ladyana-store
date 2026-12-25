@@ -1,0 +1,9 @@
+.ladyana a.contact-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;max-width:100%;min-height:48px;border-radius:9px;text-decoration:none!important;line-height:1.4;font-weight:600;text-align:center;box-sizing:border-box}
+.ladyana a.contact-action svg{flex-shrink:0}
+.ladyana a.contact-action span{min-width:0;overflow-wrap:anywhere}
+.ladyana a.contact-action:focus-visible{outline:2px solid #8c5c4e;outline-offset:4px}
+.ladyana .order-card a.contact-action,.ladyana .payment-instructions a.contact-action{margin-top:16px}
+.ladyana footer a.contact-action{margin:10px 0 14px;max-width:100%}
+.ladyana a.contact-action.whatsapp-float{gap:8px;min-height:44px;border-radius:28px;white-space:nowrap}
+.ladyana a.contact-action.whatsapp-float:hover{background:#125735}
+@media(max-width:600px){.ladyana footer a.contact-action.primary{padding:12px 14px!important;min-height:44px}}
