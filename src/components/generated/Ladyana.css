@@ -76,3 +76,7 @@
 .ladyana .product-price .discount-percent{color:#961b3c;letter-spacing:0}
 .ladyana .detail-copy .product-price{justify-content:flex-start}
 .ladyana .home-page .photo-card .product-price,.ladyana .home-page .photo-card .product-price span{padding:0;font-size:inherit}
+
+/* Keep homepage prices equally weighted and the burgundy offer tone understated. */
+.ladyana .home-page .photo-card .product-price{font-weight:500}
+.ladyana .home-page .photo-card .product-price .discount-percent{color:#966271}
