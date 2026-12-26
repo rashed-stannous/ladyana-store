@@ -184,3 +184,28 @@ export async function prepareImageUpload(file: File, confirmRemoval?: () => bool
 export function storageImageName(image: Prepared, prefix = '', suffix = '') {
   return prefix + crypto.randomUUID() + suffix + '.' + image.extension;
 }
+
+// Derived previews are opt-in for the storefront; the full-size prepared
+// image remains unchanged, and lossless encoding is verified at each size.
+export async function prepareResponsiveVariants(image:Prepared,widths:number[]):Promise<{width:number;blob:Blob}[]>{
+  if(image.width*image.height>MAX_CANVAS_PIXELS)return [];
+  const info=inspectImage(new Uint8Array(await image.blob.arrayBuffer()));
+  if(info.animated|| (info.mime==='image/png'&&!info.mayOptimize))return [];
+  const canvas=document.createElement('canvas');
+  try{
+    const source=await openImage(image.blob);
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    if(!ctx)return [];
+    const outputs:{width:number;blob:Blob}[]=[];
+    for(const width of widths){
+      if(width>=image.width)continue;
+      canvas.width=width;canvas.height=Math.max(1,Math.round(image.height*width/image.width));
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.drawImage(source,0,0,canvas.width,canvas.height);
+      const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const blob=await losslessWebP(pixels);
+      if(blob&&blob.size<image.blob.size&&await pixelsMatch(blob,pixels))outputs.push({width,blob});
+    }
+    return outputs;
+  }catch{return []}finally{canvas.width=1;canvas.height=1}
+}

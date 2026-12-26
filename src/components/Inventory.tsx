@@ -1,3 +1,4 @@
+import {ResponsiveImage} from './ResponsiveImage';
 import React,{useEffect,useRef,useState} from 'react'
 import {alertText} from '../inventory'
 import {allocate,current,downloadStock,importStock,summarize} from '../bulkStock'
@@ -26,7 +27,7 @@ function StockCard({p,d,update,undo,changed}:{p:Product;d:Draft;update:(next:Dra
  const label=(p.sku||p.name)+' #'+p.id
  return <article className={'inv-card'+(changed?' dirty':'')}>
   <div className="inv-flex">
-   {p.image_url&&<img loading="lazy" src={p.image_url} alt=""/>}
+   {p.image_url&&<ResponsiveImage src={p.image_url} alt="" sizes="80px"/>}
    <div className="inv-info"><strong>{p.name}</strong><small>{label} · {p.active?'Published':'Draft'}</small>
     <small>{p.cat} · {p.variant_stock?'By colour and size':'Shared stock'}</small>
    </div>

@@ -1,7 +1,7 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|sw\\.js$|manifest\\.webmanifest$|favicon\\.ico$).*)",
+      "source": "/((?!api/|assets/|photos/responsive/|sw\\.js$|manifest\\.webmanifest$|favicon\\.ico$).*)",
       "destination": "/index.html"
     }
   ],
@@ -12,6 +12,19 @@
         {
           "key": "Cache-Control",
           "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/photos/responsive/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, immutable"
+        },
+        {
+          "key": "CDN-Cache-Control",
+          "value": "public, max-age=2592000"
         }
       ]
     }
