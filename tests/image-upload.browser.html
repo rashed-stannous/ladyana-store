@@ -1,0 +1,7 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Image upload regression test</title><body>
+<h1>Image upload regression test</h1><p>This local-only harness makes no network requests to Supabase.</p>
+<input type="file" id="fixture"><pre id="result"></pre>
+<script type="module">
+import {prepareImageUpload,inspectImage,storageImageName,samePixels} from '../src/imageUpload.ts';
+window.imageUploadTest={prepareImageUpload,inspectImage,storageImageName,samePixels};
+</script></body></html>

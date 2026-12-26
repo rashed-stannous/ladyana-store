@@ -5,6 +5,7 @@ import { defineConfig } from 'vite';
 // missing global React variable (particularly visible in Safari).
 export default defineConfig({
   server: { allowedHosts: ['terminal.local'] },
+  worker: { format: 'es' },
   esbuild: {
     jsx: 'automatic',
     jsxImportSource: 'react',

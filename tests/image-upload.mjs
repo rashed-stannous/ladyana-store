@@ -1,0 +1,20 @@
+// Pure format and safety checks. Run with Node 22.18+.
+import assert from 'node:assert/strict';
+import {inspectImage,samePixels,storageImageName} from '../src/imageUpload.ts';
+const pngSignature=Buffer.from([137,80,78,71,13,10,26,10]);
+const chunk=(type,data=Buffer.alloc(0))=>{const head=Buffer.alloc(8);head.writeUInt32BE(data.length);head.write(type,4);return Buffer.concat([head,data,Buffer.alloc(4)])};
+const png=(depth,extras=[])=>{const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(32);ihdr.writeUInt32BE(24,4);ihdr[8]=depth;ihdr[9]=6;return Buffer.concat([pngSignature,chunk('IHDR',ihdr),...extras,chunk('IEND')])};
+assert.deepEqual(inspectImage(png(8)),{mime:'image/png',animated:false,mayOptimize:true});
+assert.equal(inspectImage(png(16)).mayOptimize,false);
+assert.equal(inspectImage(png(8,[chunk('acTL')])).animated,true);
+assert.equal(inspectImage(png(8,[chunk('iCCP')])).mayOptimize,false);
+assert.equal(inspectImage(png(8,[chunk('gAMA')])).mayOptimize,false);
+assert.equal(inspectImage(png(8,[chunk('gAMA'),chunk('sRGB')])).mayOptimize,true);
+assert.equal(inspectImage(Buffer.from([255,216,255])).mime,'image/jpeg');
+assert.equal(inspectImage(Buffer.from('RIFF0000WEBPVP8 ')).mime,'image/webp');
+assert.throws(()=>inspectImage(Buffer.from('not an image')), /valid JPG/);
+assert.match(storageImageName({extension:'jpg'},'homepage-'),/^homepage-[a-f0-9-]+\.jpg$/);
+const pixels=(a)=>({width:1,height:1,data:new Uint8ClampedArray(a)});
+assert.equal(samePixels(pixels([10,20,30,255]),pixels([10,20,30,255])),true);
+assert.equal(samePixels(pixels([10,20,30,255]),pixels([11,20,30,255])),false);
+console.log('Passed: actual MIME, special PNG and animation preservation, file extension, pixel equality');

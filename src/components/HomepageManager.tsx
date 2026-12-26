@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {supabase} from '../supabase';
+import {prepareImageUpload,storageImageName} from '../imageUpload';
 import {orderProducts} from '../productOrder';
 const cats=['Bags','Footwear','Dresses'];
 const defaults:any={banner:'/photos/ladyana-limitless-lifestyle-cover.avif',bannerButton:'Explore the collection',introTitle:'THE EVERYDAY ELEGANCE EDIT',introText:'Thoughtfully chosen pieces for every version of you. Discover beautiful bags, effortless footwear and dresses that make everyday moments your own.',categoriesTitle:'TOP CATEGORIES',editorialEyebrow:'THE FINISHING TOUCH',editorialTitle:'Small details.',editorialSubtitle:'Beautiful impact.',editorialText:'Discover bags for everyday moments and the occasions you’ll always remember.',editorialButton:'Shop bags',editorialImage:'',covers:{},featured:{},hidden:{},sectionTitles:{}};
@@ -17,10 +18,14 @@ export function HomepageManager({settings,products,onSaved}:{settings:any,produc
  const coverProduct=(cat:string)=>items(cat).find(p=>p.id===Number(cover(cat).productId))||items(cat).find(p=>p.id===selected(cat)[0]);
  const coverImage=(cat:string)=>cover(cat).image||coverProduct(cat)?.image_url||'';
  async function upload(file:File|undefined,apply:(url:string)=>void){
- if(!file)return;setBusy(true);setMessage('Uploading image…');
- try{if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('Choose JPG, PNG or WebP up to 20 MB.');
- const src=URL.createObjectURL(file);let blob:Blob;try{const im=new Image();im.src=src;await im.decode();const scale=Math.min(1,1800/Math.max(im.width,im.height));const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(im.width*scale));canvas.height=Math.max(1,Math.round(im.height*scale));canvas.getContext('2d')!.drawImage(im,0,0,canvas.width,canvas.height);blob=await new Promise<Blob>((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Could not prepare image.')),'image/webp',.9))}finally{URL.revokeObjectURL(src)}
- const path='homepage-'+crypto.randomUUID()+'.webp';const {error}=await supabase.storage.from('product-images').upload(path,blob,{contentType:'image/webp',upsert:false});if(error)throw error;apply(supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl);setMessage('Image uploaded. Publish to make it visible.')}catch(e:any){setMessage(e.message||'Upload failed.')}finally{setBusy(false)}
+ if(!file)return;setBusy(true);setMessage('Preparing image with lossless optimization…');
+ try{
+  const {image,savedBytes}=await prepareImageUpload(file);
+  const path=storageImageName(image,'homepage-');
+  const {error}=await supabase.storage.from('product-images').upload(path,image.blob,{contentType:image.mime,upsert:false});if(error)throw error;
+  apply(supabase.storage.from('product-images').getPublicUrl(path).data.publicUrl);
+  setMessage('Image uploaded. '+(savedBytes>0?`Lossless optimization saved ${(savedBytes/1024/1024).toFixed(2)} MB. `:'')+'Publish to make it visible.');
+ }catch(e:any){setMessage(e.message||'Upload failed.')}finally{setBusy(false)}
  }
  async function save(){setBusy(true);setMessage('');try{const latest=await supabase.from('store_settings').select('homepage').eq('id',1).single();if(latest.error)throw latest.error;const {error}=await supabase.from('store_settings').update({homepage:{...draft,productOrder:latest.data.homepage?.productOrder??[]}}).eq('id',1).eq('homepage',JSON.stringify(latest.data.homepage)).select('id').single();if(error)throw error;await onSaved();setMessage('Homepage published. Refresh the storefront to see your changes.')}catch(e:any){setMessage(e.message||'Unable to publish.')}finally{setBusy(false)}}
  const field=(label:string,key:string,multiline=false)=><label>{label}{multiline?<textarea value={draft[key]||''} onChange={e=>change(key,e.target.value)}/>:<input value={draft[key]||''} onChange={e=>change(key,e.target.value)}/>}</label>;
